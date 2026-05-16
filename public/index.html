@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="hu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noteify - Jegyzetek</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #27ae60;
+        }
+
+        .notes-list {
+            margin-top: 20px;
+        }
+
+        .note-card {
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 5px solid #2ecc71;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .note-card h3 {
+            margin: 0 0 5px 0;
+            color: #2c3e50;
+        }
+
+        .note-card p {
+            margin: 0;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Noteify</h1>
+        <input type="text" id="title" placeholder="Jegyzet címe...">
+        <textarea id="content" rows="4" placeholder="Jegyzet tartalma..."></textarea>
+        <button onclick="addNote()">Mentés</button>
+
+        <div class="notes-list" id="notesList"></div>
+    </div>
+
+    <script>
+        // Jegyzetek betöltése a backendről
+        async function loadNotes() {
+            try {
+                const res = await fetch('/api/notes');
+                const notes = await res.json();
+                const list = document.getElementById('notesList');
+                list.innerHTML = '';
+
+                notes.forEach(note => {
+                    list.innerHTML += `
+                    <div class="note-card">
+                        <h3>${note.title}</h3>
+                        <p>${note.content}</p>
+                    </div>
+                `;
+                });
+            } catch (err) {
+                console.error('Hiba a betöltéskor:', err);
+            }
+        }
+
+        // Új jegyzet küldése a backendnek
+        async function addNote() {
+            const title = document.getElementById('title').value;
+            const content = document.getElementById('content').value;
+
+            if (!title || !content) return alert('Kérlek töltsd ki mindkét mezőt!');
+
+            try {
+                await fetch('/api/notes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, content })
+                });
+
+                document.getElementById('title').value = '';
+                document.getElementById('content').value = '';
+                loadNotes();
+            } catch (err) {
+                console.error('Hiba a mentéskor:', err);
+            }
+        }
+
+        // Induláskor betöltés
+        loadNotes();
+    </script>
+</body>
+
+</html>
